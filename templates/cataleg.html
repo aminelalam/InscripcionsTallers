@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block titol %}Catàleg{% endblock %}
+{% block contingut %}
+<div class="cap-pagina">
+  <h1>Catàleg de tallers</h1>
+  <a class="boto" href="{{ url_for('nou_taller') }}">Nou taller</a>
+</div>
+<form class="filtre" method="get" action="{{ url_for('cataleg') }}">
+  <label><input name="places" type="checkbox" value="1"{% if nomes_amb_places %} checked{% endif %}> Mostra només els tallers amb places disponibles</label>
+  <button class="boto secundari" type="submit">Aplica</button>
+</form>
+{% if tallers %}
+<div class="targeta taula">
+<table>
+  <thead>
+    <tr>
+      <th scope="col">Taller</th>
+      <th scope="col">Data</th>
+      <th scope="col">Ocupació</th>
+      <th scope="col">Places lliures</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for taller in tallers %}
+    <tr>
+      <th scope="row"><a href="{{ url_for('fitxa', taller_id=taller.id) }}">{{ taller.nom }}</a></th>
+      <td><time datetime="{{ taller.data }}">{{ taller.data|data_ca }}</time></td>
+      <td>{{ taller.confirmades }} de {{ taller.aforament }}</td>
+      <td>{% if taller.lliures %}{{ taller.lliures }}{% else %}<span class="estat espera">Ple</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="targeta buit">{% if nomes_amb_places %}Ara mateix no hi ha tallers amb places disponibles.{% else %}Encara no hi ha tallers.{% endif %}</p>
+{% endif %}
+{% endblock %}
