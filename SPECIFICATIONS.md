@@ -183,7 +183,7 @@ Feature: Retirada d'una inscripció en espera en la iteració 3
       | una inscripció en espera d'un altre taller |
 ```
 
-## Model de domini · Diagrama de classes (obligatori)
+## Model de domini · Diagrama de classes 
 
 L’aforament limita la cardinalitat de les inscripcions confirmades, mentre que la cua admet zero o més inscripcions. La clau de correu normalitzada és única per taller. Les places lliures i la posició a la cua es calculen a partir de les dades persistides.
 
@@ -216,7 +216,7 @@ classDiagram
   Inscripcio --> "1" Estat : es troba en
 ```
 
-## Cancel·lació i promoció · Diagrama de seqüència (opcional)
+## Cancel·lació i promoció · Diagrama de seqüència 
 
 ```mermaid
 sequenceDiagram
