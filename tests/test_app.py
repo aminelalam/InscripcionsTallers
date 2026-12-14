@@ -78,6 +78,7 @@ def test_filtre_i_cancel_lacio_amb_cua_buida(client):
     resposta = contingut(client.get("/?places=1"))
     assert "Ceràmica" not in resposta
     assert "Dibuix" in resposta
+    assert "Ceràmica" in contingut(client.get("/"))
 
     assert cancella(client, ple, 1).status_code == 303
     assert "Ceràmica" in contingut(client.get("/?places=1"))
@@ -93,7 +94,8 @@ def test_rebutja_cancel_lacions_invalides_sense_canvis(client):
     for inscripcio_id in (2, 3, 999):
         resposta = cancella(client, primer, inscripcio_id)
         assert resposta.status_code == 404
-        assert "No s’ha trobat una inscripció confirmada" in contingut(resposta)
+        zona_inscrits = contingut(resposta).split('aria-labelledby="afegir"', 1)[0]
+        assert "No s’ha trobat una inscripció confirmada" in zona_inscrits
     assert "Marta" in contingut(client.get(primer))
     assert "En espera · 1" in contingut(client.get(primer))
     assert "Enric" in contingut(client.get(segon))
@@ -142,6 +144,11 @@ def test_migracio_de_la_base_del_mvp(tmp_path):
         assert "Confirmada" in contingut(client.get("/tallers/1"))
         assert inscriu(client, "/tallers/1", "Marta", "marta@example.com").status_code == 303
         assert "En espera · 1" in contingut(client.get("/tallers/1"))
+    reiniciada = create_app({"TESTING": True, "DATABASE": base})
+    with reiniciada.test_client() as client:
+        fitxa = contingut(client.get("/tallers/1"))
+        assert "Nora" in fitxa and "Confirmada" in fitxa
+        assert "Marta" in fitxa and "En espera · 1" in fitxa
 
 
 @pytest.mark.parametrize(("camp", "valor"), [("nom", " "), ("data", "2026-02-30"), ("aforament", "0")])

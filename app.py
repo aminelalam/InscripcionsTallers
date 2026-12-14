@@ -140,7 +140,7 @@ def create_app(config=None):
     def fitxa(taller_id):
         return mostrar_fitxa(taller_id)
 
-    def mostrar_fitxa(taller_id, error=None, nom="", correu=""):
+    def mostrar_fitxa(taller_id, error=None, nom="", correu="", error_cancel_lacio=None):
         with connexio(app) as db:
             taller = obtenir_taller(db, taller_id)
             inscripcions = db.execute(
@@ -150,7 +150,7 @@ def create_app(config=None):
         cua = [fila for fila in inscripcions if fila["estat"] == "espera"]
         return render_template(
             "fitxa.html", taller=taller, confirmades=confirmades, cua=cua,
-            error=error, nom=nom, correu=correu,
+            error=error, nom=nom, correu=correu, error_cancel_lacio=error_cancel_lacio,
         )
 
     @app.post("/tallers/<int:taller_id>/inscripcions")
@@ -203,7 +203,7 @@ def create_app(config=None):
                     )
         if not retirada:
             error = "No s’ha trobat una inscripció confirmada en aquest taller."
-            return mostrar_fitxa(taller_id, error=error), 404
+            return mostrar_fitxa(taller_id, error_cancel_lacio=error), 404
         if promocio:
             flash(f"Inscripció cancel·lada. S’ha confirmat la plaça de {promocio['nom']}.", "correcte")
         else:
