@@ -21,10 +21,15 @@ Les dependències són identificadors de tasques que cal completar abans de la t
 - [x] T12 · Afegir el filtre de places disponibles al catàleg. Dependències: T03, T07. Requisit: R11.
 - [x] T13 · Comprovar FIFO, cancel·lació, filtre i conservació dels tallers de l’MVP. Dependències: T08–T12. Requisits: R04, R07–R13.
 
+## Iteració 3
+
+- [ ] T14 · Implementar la retirada d’una fila en espera i validar que pertany al taller. Dependència: T07. Requisits: R14, R15.
+- [ ] T15 · Mostrar l’acció «Retira de la cua» només a les files en espera i actualitzar la fitxa després de la retirada. Dependències: T09, T14. Requisit: R14.
+- [ ] T16 · Comprovar l’ocupació, la posició a la cua, la promoció posterior i els intents de retirada no vàlids. Dependències: T11, T12, T15. Requisits: R10, R11, R14, R15.
+
 ## Evidències de verificació
 
 | Increment | Tasques | Execució |
 | --- | --- | --- |
-| 1 | T01–T06 | 6 proves superades en una còpia del commit `b02ed3c`, inclòs el rebuig d’una alta en un taller ple. |
-| 2 | T07–T13 | 10 proves superades amb l’estat final, incloent-hi promoció FIFO, filtre, intents de cancel·lació invàlids, concurrència i migració de la base del primer increment. |
-
+| 1 | T01-T06 | 6 proves superades a `b02ed3c`. Inclou el rebuig quan el taller és ple. |
+| 2 | T07-T13 | 10 proves superades a `b88792b`, la versió lliurada. Inclou la promoció FIFO, el filtre, els errors de cancel·lació i la migració. |

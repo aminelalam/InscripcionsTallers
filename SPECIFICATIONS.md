@@ -2,6 +2,14 @@
 
 L’aplicació web local permet a l’organització donar d’alta tallers i gestionar-ne les places. Cada taller té nom, data i un aforament màxim positiu. Una inscripció pertany a un sol taller. Les places lliures són l’aforament menys les inscripcions confirmades.
 
+## Evolució
+
+| Iteració | Què es pot demostrar | Origen |
+| --- | --- | --- |
+| 1 | Crear tallers, consultar l’ocupació i inscriure persones. Amb el taller ple, l’alta es rebutja. | Primera part de la proposta aprovada. |
+| 2 | En un taller ple, les noves inscripcions entren a la cua. Una baixa confirmada promociona la primera persona en espera. El catàleg es pot filtrar per disponibilitat. | Segona part de la proposta aprovada i versió lliurada. |
+| 3 | Retirar una inscripció en espera i veure com avança la resta de la cua. La plaça confirmada es manté. | Ampliació posterior al lliurament. També s’hi incorpora el redisseny visual. |
+
 ## Històries d’usuari
 
 | ID | Iteració | Història | Requisits |
@@ -11,6 +19,7 @@ L’aplicació web local permet a l’organització donar d’alta tallers i ges
 | H03 | 1 | Com a organitzadora, vull consultar i afegir inscripcions per tal de gestionar les places de cada taller. | R03–R06 |
 | H04 | 2 | Com a organitzadora, vull mantenir una llista d’espera i promocionar persones per tal de cobrir les baixes en ordre d’arribada. | R07–R10, R12 |
 | H05 | 2 | Com a organitzadora, vull filtrar els tallers amb places per tal de localitzar sessions on encara puc confirmar inscripcions. | R11 |
+| H06 | 3 | Com a organitzadora, vull retirar de la cua qui m’avisa que ja no vindrà per tal d’oferir la propera plaça a la següent persona. | R14, R15 |
 
 ## Increment 1 · Catàleg i inscripcions confirmades
 
@@ -78,7 +87,7 @@ R01–R04 i R06 continuen vigents. R07 substitueix R05. Els tallers i les inscri
 | R09 | Quan l’organització cancel·li una inscripció confirmada del taller obert, el sistema ha de retirar-la de les inscripcions actives. |
 | R10 | Quan es cancel·li una inscripció confirmada amb persones en espera al mateix taller, el sistema ha de confirmar la primera de la cua en la mateixa transacció. |
 | R11 | Mentre l’organització tingui actiu el filtre de disponibilitat, el sistema ha de mostrar al catàleg només els tallers amb almenys una plaça lliure. |
-| R12 | Quan l’organització intenti cancel·lar una inscripció inexistent, en espera o d’un altre taller, el sistema ha de rebutjar l’operació i mantenir les inscripcions. |
+| R12 | Quan l’organització faci servir l’acció de cancel·lar una plaça confirmada sobre una inscripció inexistent, en espera o d’un altre taller, el sistema ha de rebutjar l’operació i mantenir les inscripcions. |
 | R13 | Quan l’organització torni a iniciar l’aplicació amb la mateixa base de dades, el sistema ha de recuperar els tallers i les inscripcions actives. En migrar des de la iteració 1, ha de conservar aquestes inscripcions com a confirmades. |
 
 L’ordre d’arribada és l’ordre en què SQLite registra les inscripcions. Les cancel·lacions treuen el registre actiu i el correu es pot tornar a inscriure. La cua no ocupa places mentre la inscripció és en espera.
@@ -142,6 +151,38 @@ Feature: Llista d'espera i catàleg en la iteració 2
       | una confirmada d'un taller diferent     |
 ```
 
+## Increment 3 · Retirar-se de la cua
+
+Quan una persona avisa que ja no vindrà, l’organització pot triar **Retira de la cua** a la seva fila. Això és diferent de donar de baixa una plaça confirmada. La base de dades conserva el mateix esquema que a l’increment 2.
+
+| ID | Requisit SOPHIST |
+| --- | --- |
+| R14 | Quan l’organització retiri una inscripció en espera del taller obert, el sistema ha d’eliminar-la de la cua i mostrar les posicions restants per ordre d’arribada, sense modificar cap inscripció confirmada. |
+| R15 | Quan l’organització intenti retirar de la cua una inscripció confirmada, inexistent o d’un altre taller, el sistema ha de mostrar un avís i mantenir les inscripcions. |
+
+```gherkin
+Feature: Retirada d'una inscripció en espera en la iteració 3
+  Scenario: Retirar la primera persona de la cua (R14)
+    Given que Marta ocupa l'única plaça de "Ceràmica"
+    And que Nil i Laia esperen en aquest ordre
+    When l'organització retira Nil de la cua
+    Then Nil desapareix de la fitxa i Laia passa a la posició 1
+    And Marta continua confirmada i "Ceràmica" continua ple
+    When l'organització cancel·la la plaça de Marta
+    Then Laia queda confirmada
+
+  Scenario Outline: Rebutjar una retirada invàlida (R15)
+    Given que l'organització és a la fitxa de "Ceràmica"
+    When intenta retirar de la cua <inscripció>
+    Then el sistema avisa que no ha trobat la inscripció a la cua del taller
+    And totes les inscripcions es mantenen
+    Examples:
+      | inscripció                               |
+      | una inscripció confirmada de Ceràmica    |
+      | una inscripció que no existeix           |
+      | una inscripció en espera d'un altre taller |
+```
+
 ## Model de domini · Diagrama de classes (obligatori)
 
 L’aforament limita la cardinalitat de les inscripcions confirmades, mentre que la cua admet zero o més inscripcions. La clau de correu normalitzada és única per taller. Les places lliures i la posició a la cua es calculen a partir de les dades persistides.
@@ -198,3 +239,20 @@ sequenceDiagram
   end
 ```
 
+## Retirada de la cua · Diagrama de seqüència
+
+```mermaid
+sequenceDiagram
+  actor O as Organització
+  participant A as Flask
+  participant D as SQLite
+  O->>A: Retira una inscripció en espera
+  A->>D: Suprimeix la fila del taller amb estat espera
+  alt La fila en espera existeix
+    D-->>A: Una fila retirada
+    A-->>O: Torna a la fitxa amb la cua actualitzada
+  else La fila no és a la cua del taller
+    D-->>A: Cap fila retirada
+    A-->>O: Mostra l’avís de retirada invàlida
+  end
+```
