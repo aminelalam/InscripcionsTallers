@@ -11,3 +11,13 @@ Les dependències són identificadors de tasques que cal completar abans de la t
 - [ ] T05 · Confirmar inscripcions amb places i rebutjar la resta a la mateixa transacció. Dependències: T01, T04. Requisits: R04–R06.
 - [ ] T06 · Executar les proves d’alta, consulta, inscripció i validació. Dependències: T02–T05. Requisits: R01–R06.
 
+## Iteració 2
+
+- [ ] T07 · Incorporar l’estat de les inscripcions i migrar les confirmacions de l’MVP. Dependència: T01. Requisits: R04, R07–R10.
+- [ ] T08 · Afegir a la cua les inscripcions vàlides dels tallers plens. Dependències: T05, T07. Requisits: R04, R07.
+- [ ] T09 · Mostrar les persones en espera i la seva posició a la fitxa. Dependències: T04, T07. Requisit: R08.
+- [ ] T10 · Retirar inscripcions confirmades del taller correcte. Dependències: T07, T09. Requisits: R09, R12.
+- [ ] T11 · Promocionar automàticament la primera persona de la cua en la transacció de cancel·lació. Dependències: T08, T10. Requisit: R10.
+- [ ] T12 · Afegir el filtre de places disponibles al catàleg. Dependències: T03, T07. Requisit: R11.
+- [ ] T13 · Comprovar FIFO, cancel·lació, filtre i conservació dels tallers de l’MVP. Dependències: T08–T12. Requisits: R04, R07–R12.
+
