@@ -1,10 +1,44 @@
 # Inscripcions a tallers
 
-Aplicació local per a les persones organitzadores de tallers. La proposta de la sessió 6 delimita dues iteracions. Respecta els requisits i criteris d'acceptació de `SPECIFICATIONS.md` i executa `TASKS.md` en ordre de dependències.
+## Objectiu i abast
 
-- Utilitza Flask, plantilles Jinja, CSS, SQLite i pytest. Mantén la interfície i els missatges en català.
-- Abans de canviar el comportament, actualitza el requisit, l'escenari i les tasques afectades. Marca les tasques completades quan hagis comprovat el criteri.
-- Executa les proves amb `python -m pytest -q`. Utilitza bases de dades temporals a les proves i participants ficticis als exemples.
-- Comprova l’aforament i modifica la cua dins de transaccions SQLite. Mantén l'ordre FIFO.
-- Registra cada increment amb un commit descriptiu. Exclou la base local, entorns virtuals i fitxers temporals.
-- L'agent estudiant documenta i implementa. L'agent professor revisa la traçabilitat i els criteris i retorna observacions verificables. L'estudiant corregeix i torna a executar les comprovacions afectades.
+Aplicació web local perquè l’organització registri tallers i controli les places.
+La proposta de la sessió 6 delimita dos increments.
+El primer crea tallers i confirma inscripcions fins a l’aforament.
+El segon incorpora la cua FIFO, la cancel·lació i el filtre de disponibilitat.
+
+## Entorn
+
+- Python 3.11 o posterior amb Flask, plantilles Jinja, CSS, SQLite i pytest.
+- La configuració de VS Code a `.devcontainer/` prepara el contenidor del curs.
+- Mantén la interfície i els missatges d’error en català.
+- Utilitza persones i correus ficticis quan afegeixis dades de prova.
+
+## Comandes
+
+- Crea l’entorn amb `python -m venv .venv`.
+- Activa’l amb `.\.venv\Scripts\Activate.ps1` a Windows o `source .venv/bin/activate` a macOS i Linux, o executa directament el Python de l’entorn.
+- Instal·la les dependències amb `python -m pip install -r requirements.txt`.
+- Executa el servidor amb `python -m flask --app app run`.
+- Obre `http://127.0.0.1:5000/`.
+- Executa les proves amb `python -m pytest -q`.
+- Consulta `instruccions.txt` per llançar les comandes sense activar l’entorn.
+
+## Procés SSD
+
+- Llegeix `SPECIFICATIONS.md` i el criteri d’acceptació de la tasca actual.
+- Acaba les dependències abans d’iniciar una tasca de `TASKS.md`.
+- Acorda amb l’equip els canvis de comportament i reflecteix-los a l’especificació abans d’implementar-los.
+- Treballa una tasca atòmica cada cop i mantén els identificadors de requisits.
+- Revisa l’impacte sobre les dades creades en la iteració 1 quan modifiquis l’esquema.
+- L’agent estudiant documenta, implementa i executa les proves. L’agent professor comprova la traçabilitat i retorna observacions verificables per a la següent revisió.
+- Registra el progrés amb commits petits i missatges breus en català.
+
+## Persistència i comprovacions
+
+- Calcula l’aforament amb les inscripcions confirmades.
+- Comprova l’aforament i modifica la cua dins de transaccions SQLite.
+- Conserva l’ordre FIFO segons l’identificador d’inscripció.
+- Executa les proves amb bases de dades temporals.
+- Exclou la base local, entorns virtuals i memòries cau de Git i del ZIP.
+- Comprova que el ZIP inclou els fitxers de lliurament i que arrenca des d’una còpia extreta.

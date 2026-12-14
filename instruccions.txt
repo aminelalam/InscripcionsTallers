@@ -1,9 +1,21 @@
 Inscripcions a tallers
 
-Cal Python 3.11 o posterior. Descomprimeix el ZIP i obre un terminal
-dins de la carpeta que conté app.py.
+Descomprimeix el ZIP abans de seguir un dels dos procediments.
 
-Crea l’entorn virtual:
+Amb el contenidor del curs
+--------------------------
+1. Obre a VS Code la carpeta que conté app.py i .devcontainer.
+2. Amb Docker en funcionament i l’extensió Dev Containers instal·lada,
+   executa «Dev Containers: Reopen in Container».
+3. En acabar la configuració, executa al terminal del contenidor:
+   python -m flask --app app run --host 0.0.0.0
+4. Obre http://127.0.0.1:5000/ al navegador. Si VS Code assigna un
+   altre port local, fes servir l’adreça que et mostra a Ports.
+
+Amb Python local
+---------------
+Cal Python 3.11 o posterior. Obre un terminal dins de la carpeta
+que conté app.py i crea l’entorn virtual:
   python -m venv .venv
 
 A Windows (PowerShell), instal·la les dependències i llança l’aplicació:

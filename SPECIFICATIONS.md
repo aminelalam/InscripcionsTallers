@@ -17,13 +17,21 @@ L’aplicació web local permet a l’organització donar d’alta tallers i ges
 | ID | Requisit SOPHIST |
 | --- | --- |
 | R01 | El sistema ha de mostrar a l’organització el nom, la data, el nombre d’inscripcions confirmades, l’aforament i les places lliures de cada taller al catàleg. |
-| R02 | Quan l’organització enviï un nom no buit, una data vàlida i un aforament enter positiu, el sistema ha de desar el taller i mostrar-ne la fitxa. |
+| R02 | Quan l’organització enviï dades vàlides segons la taula de validació, el sistema ha de desar el taller i mostrar-ne la fitxa. |
 | R03 | Quan l’organització obri un taller, el sistema ha de mostrar-ne les dades i el nom i el correu de les persones inscrites. |
-| R04 | Quan l’organització enviï un nom no buit i un correu vàlid no inscrit en un taller amb places, el sistema ha de desar la inscripció com a confirmada. |
+| R04 | Quan l’organització enviï dades d’inscripció vàlides segons la taula de validació per a un taller amb places, el sistema ha de desar la inscripció com a confirmada. |
 | R05 | Quan l’organització enviï una nova inscripció vàlida per a un taller ple, el sistema ha de mostrar un avís de manca de places i rebutjar-la. **Només a la iteració 1.** |
 | R06 | Quan l’organització enviï una alta de taller o inscripció amb dades invàlides, el sistema ha de mostrar un missatge que indiqui el problema i conservar les dades persistides. |
 
-Per a la validació, s’eliminen els espais dels extrems dels camps. Un correu ha de tenir una part local, un únic caràcter @ i un domini amb punt. Dins del mateix taller es compara el correu sense distingir majúscules. Un mateix correu es pot inscriure en tallers diferents.
+Per a la validació s’eliminen els espais dels extrems dels camps.
+
+| Camp | Valor vàlid |
+| --- | --- |
+| Nom del taller i nom del participant | Entre 1 i 120 caràcters. |
+| Data del taller | Data de calendari vàlida en format `AAAA-MM-DD` a l’enviament del formulari. El catàleg i la fitxa la mostren com `DD/MM/AAAA`. |
+| Aforament | Enter entre 1 i 9.999.999.999, introduït amb un màxim de 10 dígits. |
+| Correu | Fins a 254 caràcters, una part local, un únic caràcter @ i un domini amb components no buits separats per punts. Sense espais interns. |
+| Unicitat del correu | Sense distingir majúscules dins del mateix taller. Un mateix correu es pot inscriure en tallers diferents. |
 
 ```gherkin
 Feature: Catàleg i inscripcions de tallers en la iteració 1
@@ -71,6 +79,7 @@ R01–R04 i R06 continuen vigents. R07 substitueix R05. Els tallers i les inscri
 | R10 | Quan es cancel·li una inscripció confirmada amb persones en espera al mateix taller, el sistema ha de confirmar la primera de la cua en la mateixa transacció. |
 | R11 | Mentre l’organització tingui actiu el filtre de disponibilitat, el sistema ha de mostrar al catàleg només els tallers amb almenys una plaça lliure. |
 | R12 | Quan l’organització intenti cancel·lar una inscripció inexistent, en espera o d’un altre taller, el sistema ha de rebutjar l’operació i mantenir les inscripcions. |
+| R13 | Quan l’organització torni a iniciar l’aplicació amb la mateixa base de dades, el sistema ha de recuperar els tallers i les inscripcions actives. En migrar des de la iteració 1, ha de conservar aquestes inscripcions com a confirmades. |
 
 L’ordre d’arribada és l’ordre en què SQLite registra les inscripcions. Les cancel·lacions treuen el registre actiu i el correu es pot tornar a inscriure. La cua no ocupa places mentre la inscripció és en espera.
 
@@ -102,8 +111,18 @@ Feature: Llista d'espera i catàleg en la iteració 2
     When l'organització activa el filtre de disponibilitat
     Then el catàleg mostra "Dibuix"
     And el catàleg oculta "Ceràmica"
-    When l'organització desactiva el filtre
-    Then el catàleg torna a mostrar els dos tallers
+
+  Scenario: Restaurar el catàleg complet (R11)
+    Given que "Ceràmica" és ple i "Dibuix" té places disponibles
+    And que el filtre de disponibilitat està actiu
+    When l'organització desactiva el filtre i l'aplica
+    Then el catàleg mostra "Ceràmica" i "Dibuix"
+
+  Scenario: Conservar les dades en passar de l'MVP al segon increment (R13)
+    Given que "Ceràmica" té una inscripció desada a la iteració 1
+    When l'organització inicia la iteració 2 amb la mateixa base de dades
+    Then "Ceràmica" apareix al catàleg
+    And la inscripció inicial apareix com a confirmada a la fitxa
 
   Scenario Outline: Rebutjar una cancel·lació invàlida (R12)
     Given que l'organització és a la fitxa de "Ceràmica"
@@ -161,7 +180,7 @@ sequenceDiagram
   A->>D: Obre transacció d’escriptura
   A->>D: Retira la inscripció confirmada del taller
   alt La inscripció no existeix o no és confirmada
-    A->>D: Desfà la transacció
+    A->>D: Tanca la transacció sense canvis
     A-->>O: Mostra l’avís de cancel·lació invàlida
   else S’ha retirat la inscripció
     A->>D: Busca la primera persona en espera per ordre d’arribada
