@@ -30,7 +30,11 @@
             <th scope="row">{{ inscripcio.nom }}</th>
             <td>{{ inscripcio.correu }}</td>
             <td><span class="estat espera">En espera · {{ loop.index }}</span></td>
-            <td>—</td>
+            <td>
+              <form method="post" action="{{ url_for('retirar_de_la_cua', taller_id=taller.id, inscripcio_id=inscripcio.id) }}">
+                <button class="boto secundari" type="submit" aria-label="Retira de la cua {{ inscripcio.nom }}">Retira de la cua</button>
+              </form>
+            </td>
           </tr>
           {% endfor %}
         </tbody>

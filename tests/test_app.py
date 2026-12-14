@@ -168,3 +168,44 @@ def test_valida_correu_i_duplicat_per_taller(client):
     assert inscriu(client, segon, "Nora", "nora@example.com").status_code == 303
     assert "1 de 2" in contingut(client.get(primer))
 
+
+def test_retira_la_primera_persona_de_la_cua_i_promou_la_seguent_quan_toca(client):
+    taller = crea_taller(client, aforament="1")
+    inscriu(client, taller, "Marta", "marta@example.com")
+    inscriu(client, taller, "Nil", "nil@example.com")
+    inscriu(client, taller, "Laia", "laia@example.com")
+    inicial = contingut(client.get(taller))
+    assert 'aria-label="Retira de la cua Nil"' in inicial
+    assert 'aria-label="Retira de la cua Marta"' not in inicial
+
+    resposta = client.post(f"{taller}/inscripcions/2/retira-de-la-cua", follow_redirects=True)
+    assert resposta.status_code == 200
+    fitxa = contingut(resposta)
+    assert "Inscripció retirada de la llista d’espera" in fitxa
+    assert "Nil" not in fitxa
+    assert 'aria-label="Cancel·la la inscripció de Marta"' in fitxa
+    assert 'aria-label="Retira de la cua Laia"' in fitxa
+    assert "En espera · 1" in fitxa and "En espera · 2" not in fitxa
+    assert "1 de 1" in fitxa
+    assert "Ceràmica" not in contingut(client.get("/?places=1"))
+
+    assert cancella(client, taller, 1).status_code == 303
+    assert 'aria-label="Cancel·la la inscripció de Laia"' in contingut(client.get(taller))
+
+
+def test_rebutja_retirades_invalides_i_mante_les_dues_cues(client):
+    primer = crea_taller(client, aforament="1")
+    segon = crea_taller(client, "Dibuix", "1")
+    inscriu(client, primer, "Marta", "marta@example.com")
+    inscriu(client, primer, "Nil", "nil@example.com")
+    inscriu(client, segon, "Iu", "iu@example.com")
+    inscriu(client, segon, "Laia", "laia@example.com")
+
+    for inscripcio_id in (1, 4, 999):
+        resposta = client.post(f"{primer}/inscripcions/{inscripcio_id}/retira-de-la-cua")
+        assert resposta.status_code == 404
+        assert "No s’ha trobat aquesta inscripció a la llista d’espera" in contingut(resposta)
+
+    assert 'aria-label="Cancel·la la inscripció de Marta"' in contingut(client.get(primer))
+    assert 'aria-label="Retira de la cua Nil"' in contingut(client.get(primer))
+    assert 'aria-label="Retira de la cua Laia"' in contingut(client.get(segon))

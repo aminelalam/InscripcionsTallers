@@ -210,6 +210,20 @@ def create_app(config=None):
             flash("Inscripció cancel·lada. S’ha alliberat una plaça.", "correcte")
         return redirect(url_for("fitxa", taller_id=taller_id), code=303)
 
+    @app.post("/tallers/<int:taller_id>/inscripcions/<int:inscripcio_id>/retira-de-la-cua")
+    def retirar_de_la_cua(taller_id, inscripcio_id):
+        with connexio(app, escriptura=True) as db:
+            obtenir_taller(db, taller_id)
+            retirada = db.execute(
+                "DELETE FROM inscripcions WHERE id = ? AND taller_id = ? AND estat = 'espera'",
+                (inscripcio_id, taller_id),
+            ).rowcount
+        if not retirada:
+            error = "No s’ha trobat aquesta inscripció a la llista d’espera del taller."
+            return mostrar_fitxa(taller_id, error_cancel_lacio=error), 404
+        flash("Inscripció retirada de la llista d’espera.", "correcte")
+        return redirect(url_for("fitxa", taller_id=taller_id), code=303)
+
     @app.errorhandler(404)
     def no_trobat(_error):
         return render_template("404.html"), 404
