@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block titol %}Nou taller{% endblock %}
+{% block contingut %}
+<a class="tornar" href="{{ url_for('cataleg') }}">← Torna al catàleg</a>
+<h1>Nou taller</h1>
+<form class="targeta formulari" method="post">
+  {% if error %}<p class="avis error" role="alert">{{ error }}</p>{% endif %}
+  <label for="nom">Nom del taller</label>
+  <input id="nom" name="nom" value="{{ camps.nom }}" required maxlength="120">
+  <div class="graella">
+    <div>
+      <label for="data">Data</label>
+      <input id="data" name="data" type="date" value="{{ camps.data }}" required>
+    </div>
+    <div>
+      <label for="aforament">Aforament màxim</label>
+      <input id="aforament" name="aforament" type="number" min="1" max="9999999999" value="{{ camps.aforament }}" required>
+    </div>
+  </div>
+  <button class="boto" type="submit">Desa el taller</button>
+</form>
+{% endblock %}

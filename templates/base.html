@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titol %}Tallers{% endblock %} · Tallers</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='estils.css') }}">
+</head>
+<body>
+  <header class="capcalera">
+    <div class="contenidor barra">
+      <a class="marca" href="{{ url_for('cataleg') }}">Tallers</a>
+      <nav aria-label="Navegació principal">
+        <a href="{{ url_for('cataleg') }}">Catàleg</a>
+      </nav>
+    </div>
+  </header>
+  <main class="contenidor">
+    {% for categoria, missatge in get_flashed_messages(with_categories=true) %}
+      <p class="avis {{ categoria }}" role="status">{{ missatge }}</p>
+    {% endfor %}
+    {% block contingut %}{% endblock %}
+  </main>
+</body>
+</html>
