@@ -23,9 +23,9 @@ Les dependències són identificadors de tasques que cal completar abans de la t
 
 ## Iteració 3
 
-- [ ] T14 · Implementar la retirada d’una fila en espera i validar que pertany al taller. Dependència: T07. Requisits: R14, R15.
-- [ ] T15 · Mostrar l’acció «Retira de la cua» només a les files en espera i actualitzar la fitxa després de la retirada. Dependències: T09, T14. Requisit: R14.
-- [ ] T16 · Comprovar l’ocupació, la posició a la cua, la promoció posterior i els intents de retirada no vàlids. Dependències: T11, T12, T15. Requisits: R10, R11, R14, R15.
+- [x] T14 · Implementar la retirada d’una fila en espera i validar que pertany al taller. Dependència: T07. Requisits: R14, R15.
+- [x] T15 · Mostrar l’acció «Retira de la cua» només a les files en espera i actualitzar la fitxa després de la retirada. Dependències: T09, T14. Requisit: R14.
+- [x] T16 · Comprovar l’ocupació, la posició a la cua, la promoció posterior i els intents de retirada no vàlids. Dependències: T11, T12, T15. Requisits: R10, R11, R14, R15.
 
 ## Evidències de verificació
 
@@ -33,3 +33,11 @@ Les dependències són identificadors de tasques que cal completar abans de la t
 | --- | --- | --- |
 | 1 | T01-T06 | 6 proves superades a `b02ed3c`. Inclou el rebuig quan el taller és ple. |
 | 2 | T07-T13 | 10 proves superades a `b88792b`, la versió lliurada. Inclou la promoció FIFO, el filtre, els errors de cancel·lació i la migració. |
+| 3 | T14-T16 | 12 proves superades. Les dues proves noves cobreixen la retirada i promoció posterior, i el rebuig sense canvis d’una retirada incorrecta. |
+
+Els escenaris de l’increment 3 es poden localitzar amb aquests noms a `tests/test_app.py`.
+
+| Escenari | Prova pytest |
+| --- | --- |
+| Retirar la primera persona de la cua (R14) | `test_retira_la_primera_persona_de_la_cua_i_promou_la_seguent_quan_toca` |
+| Rebutjar una retirada invàlida (R15) | `test_rebutja_retirades_invalides_i_mante_les_dues_cues` |
