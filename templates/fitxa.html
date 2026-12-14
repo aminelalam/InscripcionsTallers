@@ -3,20 +3,33 @@
 {% block contingut %}
 <a class="tornar" href="{{ url_for('cataleg') }}">← Torna al catàleg</a>
 <h1>{{ taller.nom }}</h1>
-<p class="resum"><time datetime="{{ taller.data }}">{{ taller.data|data_ca }}</time> · {{ taller.confirmades }} de {{ taller.aforament }} places ocupades · {% if taller.lliures %}Places lliures: {{ taller.lliures }}{% else %}Ple{% endif %}</p>
+<p class="resum"><time datetime="{{ taller.data }}">{{ taller.data|data_ca }}</time> · {{ taller.confirmades }} de {{ taller.aforament }} places ocupades · {% if taller.lliures %}Places lliures: {{ taller.lliures }}{% else %}Ple{% endif %} · {{ cua|length }} en espera</p>
 <div class="columnes">
   <section aria-labelledby="inscrits">
     <h2 id="inscrits">Inscripcions</h2>
-    {% if inscripcions %}
+    {% if confirmades or cua %}
     <div class="targeta taula">
       <table>
-        <thead><tr><th scope="col">Participant</th><th scope="col">Correu</th><th scope="col">Estat</th></tr></thead>
+        <thead><tr><th scope="col">Participant</th><th scope="col">Correu</th><th scope="col">Estat</th><th scope="col">Acció</th></tr></thead>
         <tbody>
-          {% for inscripcio in inscripcions %}
+          {% for inscripcio in confirmades %}
           <tr>
             <th scope="row">{{ inscripcio.nom }}</th>
             <td>{{ inscripcio.correu }}</td>
             <td><span class="estat confirmada">Confirmada</span></td>
+            <td>
+              <form method="post" action="{{ url_for('cancellar', taller_id=taller.id, inscripcio_id=inscripcio.id) }}">
+                <button class="boto secundari" type="submit" aria-label="Cancel·la la inscripció de {{ inscripcio.nom }}">Cancel·la</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+          {% for inscripcio in cua %}
+          <tr>
+            <th scope="row">{{ inscripcio.nom }}</th>
+            <td>{{ inscripcio.correu }}</td>
+            <td><span class="estat espera">En espera · {{ loop.index }}</span></td>
+            <td>—</td>
           </tr>
           {% endfor %}
         </tbody>
@@ -34,6 +47,9 @@
       <input id="nom" name="nom" value="{{ nom }}" required maxlength="120">
       <label for="correu">Correu electrònic</label>
       <input id="correu" name="correu" type="email" value="{{ correu }}" required maxlength="254">
+      {% if not taller.lliures %}
+      <p class="ajuda">El taller és ple. Les inscripcions noves s’afegeixen al final de la llista d’espera.</p>
+      {% endif %}
       <button class="boto" type="submit">Inscriu</button>
     </form>
   </section>

@@ -5,6 +5,10 @@
   <h1>Catàleg de tallers</h1>
   <a class="boto" href="{{ url_for('nou_taller') }}">Nou taller</a>
 </div>
+<form class="filtre" method="get" action="{{ url_for('cataleg') }}">
+  <label><input name="places" type="checkbox" value="1"{% if nomes_amb_places %} checked{% endif %}> Mostra només els tallers amb places disponibles</label>
+  <button class="boto secundari" type="submit">Aplica</button>
+</form>
 {% if tallers %}
 <div class="targeta taula">
 <table>
@@ -29,6 +33,6 @@
 </table>
 </div>
 {% else %}
-<p class="targeta buit">Encara no hi ha tallers.</p>
+<p class="targeta buit">{% if nomes_amb_places %}Ara mateix no hi ha tallers amb places disponibles.{% else %}Encara no hi ha tallers.{% endif %}</p>
 {% endif %}
 {% endblock %}
