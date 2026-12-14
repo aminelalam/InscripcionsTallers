@@ -124,6 +124,12 @@ Feature: Llista d'espera i catàleg en la iteració 2
     Then "Ceràmica" apareix al catàleg
     And la inscripció inicial apareix com a confirmada a la fitxa
 
+  Scenario: Recuperar la cua després de reiniciar l’aplicació (R13)
+    Given que "Ceràmica" té una inscripció confirmada i una inscripció en espera
+    When l'organització reinicia la iteració 2 amb la mateixa base de dades
+    Then la fitxa mostra la inscripció confirmada
+    And la persona en espera continua a la posició 1
+
   Scenario Outline: Rebutjar una cancel·lació invàlida (R12)
     Given que l'organització és a la fitxa de "Ceràmica"
     When sol·licita cancel·lar <inscripció>

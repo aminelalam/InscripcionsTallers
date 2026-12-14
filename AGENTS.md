@@ -27,7 +27,7 @@ El segon incorpora la cua FIFO, la cancel·lació i el filtre de disponibilitat.
 ## Procés SSD
 
 - Llegeix `SPECIFICATIONS.md` i el criteri d’acceptació de la tasca actual.
-- Acaba les dependències abans d’iniciar una tasca de `TASKS.md`.
+- Acaba les dependències abans d’iniciar una tasca de `TASKS.md`. Marca-la `[ ]` quan és pendent, `[/]` mentre hi treballes i `[x]` després de verificar-la.
 - Acorda amb l’equip els canvis de comportament i reflecteix-los a l’especificació abans d’implementar-los.
 - Treballa una tasca atòmica cada cop i mantén els identificadors de requisits.
 - Revisa l’impacte sobre les dades creades en la iteració 1 quan modifiquis l’esquema.
