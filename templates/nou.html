@@ -1,9 +1,10 @@
 {% extends "base.html" %}
 {% block titol %}Nou taller{% endblock %}
+{% block classe_pagina %}pagina-alta{% endblock %}
 {% block contingut %}
-<a class="tornar" href="{{ url_for('cataleg') }}">← Torna al catàleg</a>
+<a class="tornar" href="{{ url_for('cataleg') }}"><span aria-hidden="true">←</span> Tallers</a>
 <h1>Nou taller</h1>
-<form class="targeta formulari" method="post">
+<form class="formulari full-alta" method="post">
   {% if error %}<p class="avis error" role="alert">{{ error }}</p>{% endif %}
   <label for="nom">Nom del taller</label>
   <input id="nom" name="nom" value="{{ camps.nom }}" required maxlength="120">

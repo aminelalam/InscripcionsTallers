@@ -9,13 +9,10 @@
 <body>
   <header class="capcalera">
     <div class="contenidor barra">
-      <a class="marca" href="{{ url_for('cataleg') }}">Tallers</a>
-      <nav aria-label="Navegació principal">
-        <a href="{{ url_for('cataleg') }}">Catàleg</a>
-      </nav>
+      <a class="marca" href="{{ url_for('cataleg') }}"><span class="marca-signe" aria-hidden="true"></span> Inscripcions a tallers</a>
     </div>
   </header>
-  <main class="contenidor">
+  <main class="contenidor {% block classe_pagina %}{% endblock %}">
     {% for categoria, missatge in get_flashed_messages(with_categories=true) %}
       <p class="avis {{ categoria }}" role="status">{{ missatge }}</p>
     {% endfor %}
